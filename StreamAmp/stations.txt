@@ -1,0 +1,24 @@
+Deutschlandfunk|https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3
+FiP|http://icecast.radiofrance.fr/fip-midfi.mp3
+FiP HipHop|https://icecast.radiofrance.fr/fiphiphop-hifi.aac?id=radiofrance
+FiP Reggae|https://icecast.radiofrance.fr/fipreggae-hifi.aac?id=radiofrance
+Fip Cultes|https://icecast.radiofrance.fr/fipcultes-hifi.aac?id=radiofrance
+FiP Rock|https://icecast.radiofrance.fr/fiprock-midfi.mp3?id=radiofrance
+FiP Jazz|https://icecast.radiofrance.fr/fipjazz-midfi.mp3?id=radiofrance
+FiP World|https://icecast.radiofrance.fr/fipworld-midfi.mp3?id=radiofrance
+FiP Pop|https://icecast.radiofrance.fr/fippop-midfi.mp3
+FiP Groove|https://icecast.radiofrance.fr/fipgroove-midfi.mp3?id=radiofrance
+FiP Nouveautes|https://icecast.radiofrance.fr/fipnouveautes-midfi.mp3?id=radiofrance
+FiP Electro|https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance
+Liquid DnB|https://antares.dribbcast.com/proxy/dave1/stream/;
+soma Folk Forward|https://ice1.somafm.com/folkfwd-128-mp3
+soma Groove Salad|https://ice1.somafm.com/groovesalad-128-mp3
+soma Groove Salad Classic|https://ice1.somafm.com/gsclassic-128-mp3
+soma Drone Zone|https://ice1.somafm.com/dronezone-128-mp3
+soma Secret Agent|https://ice1.somafm.com/secretagent-128-mp3
+soma Beat Blender|https://ice1.somafm.com/beatblender-128-mp3
+soma Seven Inch Soul|https://ice1.somafm.com/7soul-128-mp3
+soma Mission Control|https://ice1.somafm.com/missioncontrol-128-mp3
+soma Deep Space One|https://ice1.somafm.com/deepspaceone-128-mp3
+soma SF Police Scanner|https://ice1.somafm.com/scanner-128-mp3
+soma Chillits|https://ice1.somafm.com/chillits-128-mp3

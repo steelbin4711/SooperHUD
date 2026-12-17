@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>StreamAmp Video</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font-family:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;font-weight:500}
+#wrap{position:absolute;inset:0;overflow:hidden;background:#000}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#mx{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s}
+#wrap:hover #mx{opacity:.75}
+#mx:hover{background:rgba(0,0,0,.2);opacity:.75}
+#mx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:square}
+#msg{position:absolute;left:12px;bottom:10px;font-size:13px;font-weight:300;color:#ddd;text-shadow:0 0 6px #000}
+</style>
+</head>
+<body>
+<div id="wrap"><video id="v" playsinline></video><div id="msg"></div><div id="mx" title=""><svg viewBox="0 0 24 24"><path id="mxp" d=""/></svg></div></div>
+<script src="hls.min.js"></script>
+<script>
+(function(){
+"use strict";
+var v=document.getElementById('v'),m=document.getElementById('msg');
+var hls=null,cur=null,vol=0.7,last=0,blocked=false,mutedAuto=false,subs=false;
+function msg(t){m.textContent=t||''}
+function destroy(){if(hls){try{hls.destroy()}catch(e){}hls=null}}
+function tryPlay(){
+  var p=v.play();
+  if(p&&p.catch)p.catch(function(){
+    /* ohne Klick darf der Browser keinen Ton starten: dann stumm starten, ein Klick schaltet den Ton ein */
+    v.muted=true;
+    var q=v.play();
+    if(q&&q.then)q.then(function(){mutedAuto=true;msg('Stumm gestartet - einmal ins Bild klicken fuer Ton')}).catch(function(){blocked=true;msg('Zum Starten einmal ins Videofenster klicken')});
+  });
+}
+function applySubs(){
+  try{
+    if(hls){
+      hls.subtitleDisplay=subs;
+      if(subs&&hls.subtitleTracks&&hls.subtitleTracks.length&&hls.subtitleTrack<0)hls.subtitleTrack=0;
+    }
+    var tt=v.textTracks;
+    for(var i=0;i<tt.length;i++){
+      var k=tt[i].kind;
+      if(k==='subtitles'||k==='captions')tt[i].mode=subs?'showing':'disabled';
+    }
+  }catch(e){}
+}
+function hasSubs(){
+  try{
+    if(hls&&hls.subtitleTracks&&hls.subtitleTracks.length)return true;
+    var tt=v.textTracks;
+    for(var i=0;i<tt.length;i++){if(tt[i].kind==='subtitles'||tt[i].kind==='captions')return true}
+  }catch(e){}
+  return false;
+}
+function setSubs(on,notify){
+  subs=!!on;applySubs();
+  if(notify&&subs&&cur&&!hasSubs()){msg('Keine Untertitel im Stream');setTimeout(function(){if(m.textContent==='Keine Untertitel im Stream')msg('')},2500)}
+}
+try{v.textTracks.addEventListener('addtrack',applySubs)}catch(e){}
+function play(u,vl){
+  destroy();cur=u;blocked=false;mutedAuto=false;v.muted=false;msg('');
+  if(typeof vl==='number')vol=vl;v.volume=Math.max(0,Math.min(1,vol));
+  if(window.Hls&&Hls.isSupported()){
+    hls=new Hls({lowLatencyMode:false,backBufferLength:1800,maxBufferLength:60,maxMaxBufferLength:120,liveSyncDurationCount:3});
+    hls.on(Hls.Events.ERROR,function(_,d){
+      if(!d.fatal)return;
+      if(d.type===Hls.ErrorTypes.NETWORK_ERROR){msg('Netzwerkfehler / Stream gesperrt - neuer Versuch ...');setTimeout(function(){if(hls&&cur===u)hls.startLoad()},3000)}
+      else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){hls.recoverMediaError()}
+      else msg('Stream nicht abspielbar');
+    });
+    hls.on(Hls.Events.MANIFEST_PARSED,function(){tryPlay();applySubs()});
+    hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,applySubs);
+    hls.loadSource(u);hls.attachMedia(v);
+  }else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=u;tryPlay()}
+  else msg('HLS wird nicht unterstuetzt');
+}
+function stop(){destroy();cur=null;v.pause();v.removeAttribute('src');v.load();msg('')}
+function pause(){if(!cur)return;if(v.paused)tryPlay();else v.pause()}
+function rew(sec,report){
+  if(!cur)return;
+  var s=v.seekable&&v.seekable.length?v.seekable.start(0):0;
+  var before=v.currentTime;
+  v.currentTime=Math.max(s,before-(sec||10));
+  /* nach dem Neuladen (Vergroessern): tatsaechlich erreichten Zeitversatz an Rainmeter melden (der Puffer ist dann leer) */
+  if(report){
+    var got=Math.max(0,Math.round(before-Math.max(s,before-(sec||10))));
+    var a=rm();if(a)a.Bang('[!CommandMeasure Stream "SetAchieved('+got+')"]');
+  }
+}
+function live(){
+  if(!cur)return;
+  var n=v.seekable&&v.seekable.length?v.seekable.length:0;
+  var e=n?v.seekable.end(n-1):0;
+  var t=(hls&&hls.liveSyncPosition)?hls.liveSyncPosition:Math.max(0,e-1);
+  if(t>0)v.currentTime=t;
+  if(v.paused)tryPlay();
+}
+function run(c){
+  if(c.c==='play'){subs=!!c.s;play(c.u,c.v)}
+  else if(c.c==='stop')stop();
+  else if(c.c==='pause')pause();
+  else if(c.c==='rew')rew(c.d,c.r);
+  else if(c.c==='live')live();
+  else if(c.c==='sub')setSubs(c.s,true);
+  else if(c.c==='vol'){vol=c.v;v.volume=Math.max(0,Math.min(1,vol))}
+  else if(c.c==='max')setMax(c.v===1);
+}
+/* Befehle von Rainmeter: stream_cmd.js wird regelmaessig neu geladen */
+function poll(){
+  var s=document.createElement('script');
+  s.src='stream_cmd.js?'+Date.now();
+  function done(){
+    if(s.parentNode)s.parentNode.removeChild(s);
+    var q=window.__q||[];
+    for(var i=0;i<q.length;i++){if(q[i].n>last){last=q[i].n;try{run(q[i])}catch(e){}}}
+    setTimeout(poll,250);
+  }
+  s.onload=done;s.onerror=done;
+  document.head.appendChild(s);
+}
+/* Maximieren / Wiederherstellen: der Zustand kommt per Befehl von Rainmeter ({c:'max',v:1}), weil das Fenster beim
+   Vergroessern nicht neu geladen wird (sonst ginge der Zeitversatz verloren). ?max=1 in der Adresse gilt weiter als Vorgabe. */
+var isMax=/[?&]max=1/.test(location.search);
+var mxEl=document.getElementById('mx'),mxp=document.getElementById('mxp');
+function setMax(on){
+  isMax=!!on;
+  mxp.setAttribute('d',isMax?'M9 3v6H3M15 3v6h6M21 15h-6v6M3 15h6v6':'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6');
+  mxEl.title=isMax?'Verkleinern':'Maximieren';
+  document.getElementById('wrap').style.borderRadius=isMax?'0':'';
+  setTimeout(fit,50);
+}
+
+/* Weicht das Videoformat kaum vom Fenster ab (z. B. 16:9 im maximierten Fenster), Bild fuellen statt schwarze Raender */
+function fit(){
+  if(!v.videoWidth||!v.videoHeight)return;
+  var r=(v.videoWidth/v.videoHeight)/(v.clientWidth/v.clientHeight);
+  v.style.objectFit=(Math.abs(r-1)<0.04)?'cover':'contain';
+}
+v.addEventListener('loadedmetadata',fit);v.addEventListener('resize',fit);window.addEventListener('resize',fit);
+setMax(isMax);
+/* Groesse und Kennung dieser Seite an Rainmeter melden: damit prueft das Skin, ob das Videofenster die neue Groesse
+   uebernommen hat und die Seite beim Vergroessern nicht neu geladen wurde */
+var PID=Date.now();
+var rzT=null;
+function reportSize(){
+  var a=rm();
+  if(a)a.Bang('[!CommandMeasure Stream "SizeReport('+window.innerWidth+','+window.innerHeight+','+PID+')"]');
+}
+window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(reportSize,200)});
+setTimeout(reportSize,1000);setTimeout(reportSize,3000);
+function rm(){
+  try{if(window.RainmeterAPI)return window.RainmeterAPI}catch(e){}
+  try{return window.chrome.webview.hostObjects.sync.RainmeterAPI}catch(e){}
+  return null;
+}
+mxEl.addEventListener('click',function(e){
+  e.stopPropagation();
+  var a=rm();if(a)a.Bang('[!CommandMeasure Stream "ToggleMax()"]');
+});
+mxEl.addEventListener('pointerdown',function(e){e.stopPropagation()});
+/* Browser blockiert Ton ohne Klick: ein Klick ins Bild startet die Wiedergabe */
+document.addEventListener('pointerdown',function(){
+  if(mutedAuto){mutedAuto=false;v.muted=false;msg('')}
+  else if(blocked&&cur){blocked=false;msg('');tryPlay()}
+});
+poll();
+})();
+</script>
+</body>
+</html>

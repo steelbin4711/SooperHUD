@@ -1,0 +1,12 @@
+[Variables]
+SkinWidth=640
+WinHeight=360
+FONT_SIZE=13.5
+BorderTop=1
+BorderBottom=0
+BorderLeft=0
+BorderRight=1
+PulseA=1
+PulseC=1
+PulseSec=45
+PulseCol=1

@@ -1,0 +1,21 @@
+[Variables]
+Name1=FAN 5
+Name2=FAN 6
+Name3=FAN 7
+Name4=FAN 8
+Col1=2
+Col2=3
+Col3=4
+Col4=5
+Max1=2000
+Max2=2000
+Max3=2000
+Max4=2000
+Sel1=
+Sel2=
+Sel3=
+Sel4=
+BorderTop=1
+BorderBottom=0
+BorderLeft=0
+BorderRight=0
