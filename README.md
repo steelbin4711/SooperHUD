@@ -13,7 +13,7 @@ Eine Sammlung von modularen Rainmeter-Skins im einheitlichen Look: halbtranspare
 | **StreamAmp** | Live-TV (HLS) und Internetradio (über VLC) in einem Fenster, mit Visualisierungen, Pause, Zurückspulen, Timeshift und Senderliste |
 | **ToDo** | Aufgabenliste mit Reitern, Details beim Überfahren, wichtigen Aufgaben (Warndreieck, optional pulsierend), Bearbeiten, Papierkorb und animiertem Erledigen |
 | **RSSFeed** | RSS-/Atom-Reader mit Reitern pro Feed |
-| **IntuitiveKeys** | Stoppuhr für Animation: Zeit als `mm:ss:ff`, Keyframes statt Runden, wählbare Bildrate |
+| **IntuitiveKeys** | Stoppuhr für intuitive Animation ("Im Kopfkino vorrendern :) ): Zeit als `mm:ss:ff`, Keyframes statt Runden, wählbare Bildrate |
 | **SysMon** | RAM-Auslastung und Top-5-Prozesse |
 | **CPULoad, GPULoad** | Auslastung und Temperatur als Graph |
 | **FanMon, FanMon2, GPUMon** | Lüfterdrehzahlen und GPU-Temperatur/-Speicher |
