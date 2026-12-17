@@ -1,6 +1,6 @@
 # Rainmeter SooperHUD
 
-Eine Sammlung von Rainmeter-Skins im einheitlichen, dunklen Look: halbtransparenter Hintergrund, IBM Plex, weiße Icons und überall unten rechts ein Zahnrad für die Einstellungen. Gedacht für ein schmales Zusatzdisplay, aber jedes Skin läuft auch einzeln.
+Eine Sammlung von modularen Rainmeter-Skins im einheitlichen Look: halbtransparenter Hintergrund, IBM Plex, weiße Icons und überall unten rechts ein Zahnrad für die Einstellungen. Gedacht für ein schmales Zusatzdisplay (in meinem Fall Corsair Xeneon Edge), aber jedes Skin läuft auch einzeln.
 
 ![SooperHUD auf dem Zusatzdisplay](screen1.jpg)
 
